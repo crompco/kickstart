@@ -479,4 +479,24 @@ describe('grouped items', () => {
         expect(wrapper.find('.ks-selected-item').text()).toBe('Blueberry');
         expect(wrapper.vm.searches[1]).toEqual({ term: 'e', page: 2 });
     });
+
+    test('with groups, scrolling to the bottom loads the next page when the last item is not last on screen', async () => {
+        const page_one = [fruits[2], fruits[5], fruits[0], fruits[4]];
+        respondWith(config => ok(config, config.params.page == 1 ? page_one : []));
+        mountSearch(KsAutocomplete, 'selection-key="name" group-by="type" :delay="0" paginated :paginate-threshold="1"');
+        await flushPromises();
+
+        await type('e');
+        await flushPromises();
+
+        expect(groupTitles()).toEqual(['Bush', 'Palm', 'Tree']);
+
+        vi.useFakeTimers();
+        const list = wrapper.find('.ks-autocomplete-list').element;
+        list.scrollTop = 10;
+        list.dispatchEvent(new Event('scroll'));
+        vi.advanceTimersByTime(100);
+
+        expect(wrapper.vm.searches[1]).toEqual({ term: 'e', page: 2 });
+    });
 });

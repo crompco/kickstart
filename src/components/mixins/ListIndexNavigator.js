@@ -269,7 +269,8 @@ export default {
             if ( this.paginated ) {
                 this.list_teardown.push(scrolledToBottom(list, () => {
                     if ( this.last_index && !this.list_exhausted && this.list.length ) {
-                        this.runNextPage(this.last_index);
+                        const order = this.navigation_order;
+                        this.runNextPage(order ? order[order.length - 1] : this.last_index);
                     }
                 }, this.mousescroll_delay, this.mousescroll_threshold));
             }
