@@ -6,12 +6,12 @@ import KsRadio from '../../src/components/KsRadio.vue';
 import KsRadioGroup from '../../src/components/KsRadioGroup.vue';
 
 function vModel(component, template, data) {
-    return mount({ template, components: { component }, data: () => data });
+    return mount({ template, components: { TestComponent: component }, data: () => data });
 }
 
 describe('KsCheckbox', () => {
     test('works as a boolean without a value', async () => {
-        const wrapper = vModel(KsCheckbox, '<component v-model="flag" label="Flag"></component>', { flag: true });
+        const wrapper = vModel(KsCheckbox, '<test-component v-model="flag" label="Flag"></test-component>', { flag: true });
         const input = wrapper.find('input');
         await wrapper.vm.$nextTick();
 
@@ -26,7 +26,7 @@ describe('KsCheckbox', () => {
     });
 
     test('uses value and falseValue', async () => {
-        const wrapper = vModel(KsCheckbox, '<component v-model="answer" value="yes" false-value="no"></component>', { answer: 'no' });
+        const wrapper = vModel(KsCheckbox, '<test-component v-model="answer" value="yes" false-value="no"></test-component>', { answer: 'no' });
         const input = wrapper.find('input');
 
         await input.trigger('click');
@@ -38,7 +38,7 @@ describe('KsCheckbox', () => {
 
     test('adds and removes from an array without mutating it', async () => {
         const original = [1, 3];
-        const wrapper = vModel(KsCheckbox, '<component v-model="list" :value="2"></component>', { list: original });
+        const wrapper = vModel(KsCheckbox, '<test-component v-model="list" :value="2"></test-component>', { list: original });
 
         await wrapper.find('input').trigger('click');
         expect(wrapper.vm.list).toEqual([1, 3, 2]);
@@ -68,7 +68,7 @@ describe('KsCheckbox', () => {
 });
 
 test('KsCheckboxGroup emits the new list', async () => {
-    const wrapper = vModel(KsCheckboxGroup, '<component v-model="list" name="fruit" :options="options" label-key="name" value-key="id"></component>', {
+    const wrapper = vModel(KsCheckboxGroup, '<test-component v-model="list" name="fruit" :options="options" label-key="name" value-key="id"></test-component>', {
         list: [1],
         options: [{ id: 1, name: 'Apple' }, { id: 2, name: 'Pear' }],
     });
@@ -120,7 +120,7 @@ describe('KsRadio', () => {
 });
 
 test('KsRadioGroup selects an option and passes disabled down', async () => {
-    const wrapper = vModel(KsRadioGroup, '<component v-model="choice" name="size" :options="[\'S\', \'M\']" :disabled="disabled"></component>', {
+    const wrapper = vModel(KsRadioGroup, '<test-component v-model="choice" name="size" :options="[\'S\', \'M\']" :disabled="disabled"></test-component>', {
         choice: 'S',
         disabled: false,
     });

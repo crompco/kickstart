@@ -46,8 +46,8 @@ function deferred() {
 
 function mountSearch(component, attrs, data = {}) {
     wrapper = mount({
-        template: `<component v-model="value" ${attrs} @search="search"></component>`,
-        components: { component },
+        template: `<test-component v-model="value" ${attrs} @search="search"></test-component>`,
+        components: { TestComponent: component },
         data: () => ({ value: null, searches: [], ...data }),
         methods: {
             search(e) {
@@ -346,8 +346,8 @@ describe('remote search', () => {
 describe('grouped items', () => {
     function mountGrouped(component, attrs, items = fruits) {
         wrapper = mount({
-            template: `<component v-model="value" :items="items" group-by="type" ${attrs}></component>`,
-            components: { component },
+            template: `<test-component v-model="value" :items="items" group-by="type" ${attrs}></test-component>`,
+            components: { TestComponent: component },
             data: () => ({ value: null, items }),
         }, { attachTo: document.body });
     }

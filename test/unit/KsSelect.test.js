@@ -13,7 +13,7 @@ const fruits = [
 let wrapper = null;
 
 function vModel(component, template, data) {
-    wrapper = mount({ template, components: { component }, data: () => data }, { attachTo: document.body });
+    wrapper = mount({ template, components: { TestComponent: component }, data: () => data }, { attachTo: document.body });
     return wrapper;
 }
 
@@ -27,7 +27,7 @@ afterEach(() => {
 
 describe('KsSelect', () => {
     test('selects an object and shows its label', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items"></component>', { fruit: null, items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items"></test-component>', { fruit: null, items: fruits });
         await flushPromises();
 
         expect(wrapper.find('.ks-select-placeholder').exists()).toBe(true);
@@ -45,7 +45,7 @@ describe('KsSelect', () => {
     });
 
     test('binds the key when the value is a scalar', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items"></component>', { fruit: 2, items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items"></test-component>', { fruit: 2, items: fruits });
         await flushPromises();
 
         expect(wrapper.find('.ks-select-selection').text()).toContain('Cherry');
@@ -58,7 +58,7 @@ describe('KsSelect', () => {
     });
 
     test('treats 0 as a value', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items"></component>', { fruit: 0, items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items"></test-component>', { fruit: 0, items: fruits });
         await flushPromises();
 
         expect(wrapper.find('.ks-select-placeholder').exists()).toBe(false);
@@ -66,7 +66,7 @@ describe('KsSelect', () => {
     });
 
     test('shows the placeholder for 0 when no item has the key 0', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items" :force-values="true" single-deselect></component>', { fruit: 0, items: fruits.slice(1) });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items" :force-values="true" single-deselect></test-component>', { fruit: 0, items: fruits.slice(1) });
         await flushPromises();
 
         expect(wrapper.find('.ks-select-placeholder').exists()).toBe(true);
@@ -75,7 +75,7 @@ describe('KsSelect', () => {
     });
 
     test('shows the placeholder for an empty string', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items"></component>', { fruit: '', items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items"></test-component>', { fruit: '', items: fruits });
         await flushPromises();
 
         expect(wrapper.find('.ks-select-placeholder').exists()).toBe(true);
@@ -87,7 +87,7 @@ describe('KsSelect', () => {
         console.error = (...args) => errors.push(args.join(' '));
 
         try {
-            vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items" :force-objects="true"></component>', { fruit: 0, items: fruits });
+            vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items" :force-objects="true"></test-component>', { fruit: 0, items: fruits });
             await flushPromises();
         } finally {
             console.error = original;
@@ -98,7 +98,7 @@ describe('KsSelect', () => {
     });
 
     test('positions the dropdown while open', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items"></component>', { fruit: null, items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items"></test-component>', { fruit: null, items: fruits });
         const select = wrapper.findComponent(KsSelect);
 
         await wrapper.find('.ks-select-selection').trigger('click');
@@ -112,7 +112,7 @@ describe('KsSelect', () => {
     });
 
     test('single deselect clears the value', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items" single-deselect></component>', { fruit: fruits[0], items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items" single-deselect></test-component>', { fruit: fruits[0], items: fruits });
         await flushPromises();
 
         await wrapper.find('.ks-select-deselect').trigger('click');
@@ -120,7 +120,7 @@ describe('KsSelect', () => {
     });
 
     test('filters the list by the lookup', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items" :search-threshold="1"></component>', { fruit: null, items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items" :search-threshold="1"></test-component>', { fruit: null, items: fruits });
         await wrapper.find('.ks-select-selection').trigger('click');
         await flushPromises();
 
@@ -133,7 +133,7 @@ describe('KsSelect', () => {
     });
 
     test('does not open when disabled', async () => {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items" disabled></component>', { fruit: null, items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items" disabled></test-component>', { fruit: null, items: fruits });
         await wrapper.find('.ks-select-selection').trigger('click');
         await flushPromises();
 
@@ -151,7 +151,7 @@ describe('KsSelect keyboard', () => {
     }
 
     async function mountSelect(value = null) {
-        vModel(KsSelect, '<component v-model="fruit" name="id" label-key="name" :items="items"></component>', { fruit: value, items: fruits });
+        vModel(KsSelect, '<test-component v-model="fruit" name="id" label-key="name" :items="items"></test-component>', { fruit: value, items: fruits });
         await flushPromises();
 
         return wrapper.find('.ks-select');
@@ -259,7 +259,7 @@ describe('KsSelect keyboard', () => {
 
 describe('KsAutocomplete keyboard', () => {
     async function search(text) {
-        vModel(KsAutocomplete, '<component v-model="fruit" selection-key="name" :items="items"></component>', { fruit: null, items: fruits });
+        vModel(KsAutocomplete, '<test-component v-model="fruit" selection-key="name" :items="items"></test-component>', { fruit: null, items: fruits });
         await flushPromises();
 
         const input = wrapper.find('input');
@@ -343,7 +343,7 @@ describe('KsAutocomplete keyboard', () => {
 
 describe('KsAutocomplete', () => {
     test('selects a single item', async () => {
-        vModel(KsAutocomplete, '<component v-model="fruit" selection-key="name" :items="items"></component>', { fruit: null, items: fruits });
+        vModel(KsAutocomplete, '<test-component v-model="fruit" selection-key="name" :items="items"></test-component>', { fruit: null, items: fruits });
         const autocomplete = wrapper.findComponent(KsAutocomplete);
         await flushPromises();
 
@@ -366,7 +366,7 @@ describe('KsAutocomplete', () => {
 
     test('emits a new array in multiple mode', async () => {
         const selected = [fruits[0]];
-        vModel(KsAutocomplete, '<component v-model="fruit" selection-key="name" :items="items" multiple></component>', { fruit: selected, items: fruits });
+        vModel(KsAutocomplete, '<test-component v-model="fruit" selection-key="name" :items="items" multiple></test-component>', { fruit: selected, items: fruits });
         await flushPromises();
 
         const input = wrapper.find('input');
@@ -390,7 +390,7 @@ describe('KsAutocomplete', () => {
     });
 
     test('creates a tag when taggable', async () => {
-        vModel(KsAutocomplete, '<component v-model="tags" :items="[]" multiple taggable @tag-created="created = $event"></component>', { tags: [], created: null });
+        vModel(KsAutocomplete, '<test-component v-model="tags" :items="[]" multiple taggable @tag-created="created = $event"></test-component>', { tags: [], created: null });
         await flushPromises();
 
         const input = wrapper.find('input');
@@ -405,7 +405,7 @@ describe('KsAutocomplete', () => {
     });
 
     test('backspace on an empty lookup focuses the last selection', async () => {
-        vModel(KsAutocomplete, '<component v-model="fruit" selection-key="name" :items="items" multiple></component>', { fruit: [fruits[0], fruits[1]], items: fruits });
+        vModel(KsAutocomplete, '<test-component v-model="fruit" selection-key="name" :items="items" multiple></test-component>', { fruit: [fruits[0], fruits[1]], items: fruits });
         await flushPromises();
 
         const input = wrapper.find('input');
@@ -415,7 +415,7 @@ describe('KsAutocomplete', () => {
     });
 
     test('follows value changes', async () => {
-        vModel(KsAutocomplete, '<component v-model="fruit" selection-key="name" :items="items"></component>', { fruit: null, items: fruits });
+        vModel(KsAutocomplete, '<test-component v-model="fruit" selection-key="name" :items="items"></test-component>', { fruit: null, items: fruits });
         await flushPromises();
 
         wrapper.vm.fruit = fruits[0];
