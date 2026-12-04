@@ -250,7 +250,26 @@ describe('diffInDays', () => {
     });
 
     test('ignores the time of day', () => {
-        expect(dates.diffInDays(utc(2019, 1, 1, 23), utc(2019, 1, 2, 1))).toBe(1);
-        expect(dates.diffInDays(utc(2019, 1, 1, 1), utc(2019, 1, 1, 23))).toBe(0);
+        expect(dates.diffInDays(utc(2019, 1, 1, 23), utc(2019, 1, 2, 1), 'Y-m-d', UTC)).toBe(1);
+        expect(dates.diffInDays(utc(2019, 1, 1, 1), utc(2019, 1, 1, 23), 'Y-m-d', UTC)).toBe(0);
+    });
+
+    test('reads a Date in the browser time zone by default', () => {
+        const original_tz = process.env.TZ;
+        process.env.TZ = 'America/New_York';
+
+        try {
+            // 12/3/2026 at 8pm
+            const evening = local(2026, 12, 3, 20);
+
+            expect(dates.diffInDays(evening, '2026-12-05')).toBe(2);
+            expect(dates.diffInDays('2026-12-01', evening)).toBe(2);
+        } finally {
+            if ( original_tz === undefined ) {
+                delete process.env.TZ;
+            } else {
+                process.env.TZ = original_tz;
+            }
+        }
     });
 });

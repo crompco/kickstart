@@ -396,15 +396,17 @@ export function parseTime(time, default_value = false) {
 }
 
 /**
- * Number of calendar days from date1 to date2 in the time zone
+ * Number of calendar days from date1 to date2 in the time zone. A Date is an
+ * instant, so its calendar day depends on the time zone: the default is the
+ * browser time zone, so new Date() counts as today where the user is.
  *
  * @param {Date|string} date1
  * @param {Date|string} date2
  * @param {string} format Parse format for string dates
- * @param {string} timezone
+ * @param {string} timezone Defaults to the browser time zone
  * @return {number}
  */
-export function diffInDays(date1, date2, format = 'Y-m-d', timezone = UTC) {
+export function diffInDays(date1, date2, format = 'Y-m-d', timezone = LOCAL) {
     const day1 = dateParts(date1 instanceof Date ? date1 : parseDate(date1, format, timezone), timezone);
     const day2 = dateParts(date2 instanceof Date ? date2 : parseDate(date2, format, timezone), timezone);
 

@@ -20,7 +20,7 @@
 - Webpack-only `process.env.BUILD` css require removed.
 
 ## Dates (lib/dates)
-- New trailing `timezone` param: 'UTC' (default), 'local', or IANA name. parseDate/getDaysInMonth default 'local'.
+- New trailing `timezone` param: 'UTC' (default), 'local', or IANA name. parseDate/getDaysInMonth/diffInDays default 'local'.
   - formatDate(date, format, parse_format, locale, timezone)
   - addDays/subDays/addMonths/subMonths/subYears/addYears(date, n, timezone); dateModify(d, inc, val, timezone)
   - parseDate(str, format, timezone='local'); getDaysInMonth(month, year, timezone='local')
