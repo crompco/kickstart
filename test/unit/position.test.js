@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { attach, parseAttachment, parseConstraints } from '../../src/helpers/position';
+import { attach, attachmentClasses, parseAttachment, parseConstraints } from '../../src/helpers/position';
 import { flushPromises, setRect, setViewport } from '../helpers/layout';
 
 let target;
@@ -44,18 +44,54 @@ test('parseConstraints reads tether constraints', () => {
     expect(parseConstraints(null)).toMatchObject({ vertical: false, horizontal: false, pin: false });
 });
 
+test('attachmentClasses names the element and target attachment', () => {
+    expect(attachmentClasses({
+        attachment: { vertical: 'top', horizontal: 'left' },
+        targetAttachment: { vertical: 'bottom', horizontal: 'right' },
+    })).toEqual([
+        'ks-element-attached-top',
+        'ks-element-attached-left',
+        'ks-target-attached-bottom',
+        'ks-target-attached-right',
+    ]);
+    expect(attachmentClasses(null)).toEqual([]);
+});
+
 describe('attach', () => {
-    test('places the element on the target attachment', async () => {
-        const positioner = attach(target, element, { attachment: 'top center', targetAttachment: 'bottom center' });
+    let attached;
+
+    function attachReporting(options) {
+        attached = null;
+
+        return attach(target, element, {
+            ...options,
+            onUpdate: (data) => {
+                attached = data;
+            },
+        });
+    }
+
+    test('places the element on the target attachment and reports it', async () => {
+        const positioner = attachReporting({ attachment: 'top center', targetAttachment: 'bottom center' });
         await flushPromises();
 
         expect(element.style.position).toBe('absolute');
         expect(element.style.left).toBe('85px');
         expect(element.style.top).toBe('120px');
-        expect(element.classList.contains('tether-target-attached-bottom')).toBe(true);
-        expect(element.classList.contains('tether-element-attached-top')).toBe(true);
-        expect(element.classList.contains('tether-element-attached-center')).toBe(true);
+        expect(attached).toEqual({
+            attachment: { vertical: 'top', horizontal: 'center' },
+            targetAttachment: { vertical: 'bottom', horizontal: 'center' },
+        });
 
+        positioner.destroy();
+    });
+
+    test('adds no classes to the element', async () => {
+        element.className = 'owner-class';
+        const positioner = attachReporting({});
+        await flushPromises();
+
+        expect(element.className).toBe('owner-class');
         positioner.destroy();
     });
 
@@ -78,14 +114,14 @@ describe('attach', () => {
 
     test('flips above the target when there is no room below', async () => {
         setViewport(1000, 140);
-        const positioner = attach(target, element, {
+        const positioner = attachReporting({
             constraints: [{ to: 'window', attachment: 'together' }],
         });
         await flushPromises();
 
         expect(element.style.top).toBe('70px');
-        expect(element.classList.contains('tether-target-attached-top')).toBe(true);
-        expect(element.classList.contains('tether-element-attached-bottom')).toBe(true);
+        expect(attached.targetAttachment.vertical).toBe('top');
+        expect(attached.attachment.vertical).toBe('bottom');
         positioner.destroy();
     });
 
@@ -103,13 +139,13 @@ describe('attach', () => {
         setRect(target, { x: 150, y: 100, width: 40, height: 20 });
         setRect(element, { width: 100, height: 30 });
 
-        const positioner = attach(target, element, {
+        const positioner = attachReporting({
             constraints: [{ to: 'window', attachment: 'none ks-together' }],
         });
         await flushPromises();
 
         expect(element.style.left).toBe('90px');
-        expect(element.classList.contains('tether-element-attached-right')).toBe(true);
+        expect(attached.attachment.horizontal).toBe('right');
         positioner.destroy();
     });
 
@@ -133,12 +169,10 @@ describe('attach', () => {
         positioner.destroy();
     });
 
-    test('destroy removes the attachment classes and stops updates', async () => {
+    test('destroy stops updates', async () => {
         const positioner = attach(target, element, {});
         await flushPromises();
         positioner.destroy();
-
-        expect([...element.classList].some(name => name.startsWith('tether-'))).toBe(false);
 
         element.style.top = '';
         window.dispatchEvent(new Event('resize'));

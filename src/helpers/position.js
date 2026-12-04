@@ -22,8 +22,6 @@ const VERTICAL = ['top', 'middle', 'bottom'];
 const HORIZONTAL = ['left', 'center', 'right'];
 const FLIPS = ['together', 'element', 'target', 'both'];
 
-const CLASS_PREFIXES = ['tether-element-attached-', 'tether-target-attached-'];
-
 /**
  * @param {string} attachment
  * @param {string} fallback
@@ -189,24 +187,24 @@ function attachMiddleware(attachment, target_attachment, rules) {
     };
 }
 
-function setAttachClasses(element, data) {
-    removeAttachClasses(element);
-
+/**
+ * Class names for the attachment that onUpdate reports. attach() adds no classes
+ * to the element: the owner renders them, so its own class changes keep them.
+ *
+ * @param {{attachment: {vertical: string, horizontal: string}, targetAttachment: {vertical: string, horizontal: string}}|null} data
+ * @return {Array<string>}
+ */
+export function attachmentClasses(data) {
     if ( !data ) {
-        return;
+        return [];
     }
 
-    element.classList.add(
-        `tether-element-attached-${data.attachment.vertical}`,
-        `tether-element-attached-${data.attachment.horizontal}`,
-        `tether-target-attached-${data.targetAttachment.vertical}`,
-        `tether-target-attached-${data.targetAttachment.horizontal}`,
-    );
-}
-
-function removeAttachClasses(element) {
-    const stale = [...element.classList].filter(name => CLASS_PREFIXES.some(prefix => name.startsWith(prefix)));
-    element.classList.remove(...stale);
+    return [
+        `ks-element-attached-${data.attachment.vertical}`,
+        `ks-element-attached-${data.attachment.horizontal}`,
+        `ks-target-attached-${data.targetAttachment.vertical}`,
+        `ks-target-attached-${data.targetAttachment.horizontal}`,
+    ];
 }
 
 /**
@@ -261,8 +259,6 @@ export function attach(target, element, options = {}) {
                 top: `${Math.round(y)}px`,
             });
 
-            setAttachClasses(element, middlewareData.ksAttach);
-
             if ( options.onUpdate ) {
                 options.onUpdate(middlewareData.ksAttach);
             }
@@ -275,7 +271,6 @@ export function attach(target, element, options = {}) {
         destroy() {
             destroyed = true;
             stop();
-            removeAttachClasses(element);
         },
     };
 }

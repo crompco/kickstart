@@ -2,7 +2,10 @@
     <div
         v-show="showing"
         class="ks-tooltip"
-        :class="{'show-arrow': showArrow}"
+        :class="[
+            { 'show-arrow': showArrow },
+            attached_classes,
+        ]"
         :style="tooltip_styles"
         @mouseenter="clearTimeout"
         @mouseleave="hideTooltip"
@@ -17,7 +20,7 @@
 </template>
 
 <script>
-    import { attach } from '../helpers/position';
+    import { attach, attachmentClasses } from '../helpers/position';
     import { defaultOptions } from '../directives/KsTooltip';
 
     export default {
@@ -103,6 +106,10 @@
 
                 return styles;
             },
+
+            attached_classes() {
+                return attachmentClasses(this.attached);
+            },
         },
 
         data() {
@@ -111,6 +118,7 @@
                 target_element: null,
                 timeout: null,
                 show_timeout: null,
+                attached: null,
             };
         },
 
@@ -204,6 +212,9 @@
                             attachment: this.attachment,
                             targetAttachment: this.targetAttachment,
                             constraints: this.constraints,
+                            onUpdate: (data) => {
+                                this.attached = data;
+                            },
                         });
                     }
                 });
@@ -246,6 +257,8 @@
                     this.positioner.destroy();
                     this.positioner = null;
                 }
+
+                this.attached = null;
             },
 
             destroyTooltip() {

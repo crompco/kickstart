@@ -92,12 +92,12 @@ test('keeps the attachment classes when the component renders again', async () =
     wrapper.find('button').trigger('mouseenter');
     await flushPromises();
     const tooltip = document.body.querySelector(':scope > .ks-tooltip');
-    expect(tooltip.classList.contains('tether-element-attached-top')).toBe(true);
+    expect(tooltip.classList.contains('ks-element-attached-top')).toBe(true);
 
     wrapper.setData({ count: 1 });
     await wrapper.vm.$nextTick();
 
-    expect(tooltip.classList.contains('tether-element-attached-top')).toBe(true);
+    expect(tooltip.classList.contains('ks-element-attached-top')).toBe(true);
     expect(tooltip.classList.contains('show-arrow')).toBe(true);
 });
 

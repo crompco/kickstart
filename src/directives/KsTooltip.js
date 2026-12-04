@@ -1,4 +1,4 @@
-import { attach } from '../helpers/position';
+import { attach, attachmentClasses } from '../helpers/position';
 
 export const defaultOptions = {
     attachment: 'top center',
@@ -32,12 +32,18 @@ function options(binding) {
     };
 }
 
+function renderClasses(state) {
+    state.tooltip.className = [
+        'ks-tooltip',
+        ...(state.options.showArrow ? ['show-arrow'] : []),
+        ...attachmentClasses(state.attachment),
+    ].join(' ');
+}
+
 function render(state) {
     const { tooltip, options: config } = state;
 
-    // The positioner adds the attachment classes, so keep them
-    tooltip.classList.add('ks-tooltip');
-    tooltip.classList.toggle('show-arrow', !!config.showArrow);
+    renderClasses(state);
     tooltip.innerHTML = config.showArrow ? '<div class="ks-tooltip-arrow"></div>' : '';
 
     const content = document.createElement('div');
@@ -64,6 +70,10 @@ function show(el) {
         attachment: state.options.attachment,
         targetAttachment: state.options.targetAttachment,
         constraints: state.options.constraints,
+        onUpdate: (data) => {
+            state.attachment = data;
+            renderClasses(state);
+        },
     });
 }
 
@@ -74,6 +84,7 @@ function hide(el) {
     }
 
     state.showing = false;
+    state.attachment = null;
     state.tooltip.style.display = 'none';
 
     if ( state.positioner ) {
@@ -88,6 +99,7 @@ function bind(el, binding) {
         tooltip: document.createElement('div'),
         showing: false,
         positioner: null,
+        attachment: null,
         listeners: {},
     };
 

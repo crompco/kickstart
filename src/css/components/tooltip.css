@@ -29,28 +29,28 @@
         }
     }
 
-    &.tether-element-attached-right {
+    &.ks-element-attached-right {
         .ks-tooltip-arrow {
             right: -1px;
             left: auto;
         }
     }
 
-    &.tether-element-attached-left {
+    &.ks-element-attached-left {
         .ks-tooltip-arrow {
             left: -1px;
             right: auto;
         }
     }
 
-    &.tether-target-attached-bottom {
+    &.ks-target-attached-bottom {
         box-shadow: 0 2px 2px rgba(0,0,0,0.3);
 
         &.show-arrow {
             margin-top: 7px;
         }
 
-        &.tether-target-attached-right.tether-element-attached-left, &.tether-target-attached-left.tether-element-attached-left{
+        &.ks-target-attached-right.ks-element-attached-left, &.ks-target-attached-left.ks-element-attached-left{
             border-top-left-radius: 0;
 
             .ks-tooltip-arrow {
@@ -64,7 +64,7 @@
             }
         }
 
-        &.tether-target-attached-left.tether-element-attached-right, &.tether-target-attached-right.tether-element-attached-right {
+        &.ks-target-attached-left.ks-element-attached-right, &.ks-target-attached-right.ks-element-attached-right {
             border-top-right-radius: 0;
 
             .ks-tooltip-arrow {
@@ -90,14 +90,14 @@
         }
     }
 
-    &.tether-target-attached-top {
+    &.ks-target-attached-top {
         box-shadow: 0 0 2px rgba(0,0,0,0.3);
 
         &.show-arrow {
             margin-top: -7px;
         }
 
-        &.tether-target-attached-right.tether-element-attached-left, &.tether-target-attached-left.tether-element-attached-left {
+        &.ks-target-attached-right.ks-element-attached-left, &.ks-target-attached-left.ks-element-attached-left {
             border-bottom-left-radius: 0;
 
             .ks-tooltip-arrow {
@@ -111,7 +111,7 @@
             }
         }
 
-        &.tether-target-attached-left.tether-element-attached-right, &.tether-target-attached-right.tether-element-attached-right {
+        &.ks-target-attached-left.ks-element-attached-right, &.ks-target-attached-right.ks-element-attached-right {
             border-bottom-right-radius: 0;
 
             .ks-tooltip-arrow {

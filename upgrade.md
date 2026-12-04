@@ -73,7 +73,8 @@
 - KsToast emits 'closed'; $toast destroys it (component no longer calls $destroy on itself). One .ks-toast container per position (2.x moved all open toasts to the newest toast's position); `limit` counts the toasts of one position. The container ignores pointer events, only the toasts take clicks.
 
 ## Positioning (tether → floating-ui)
-- attachment/targetAttachment/constraints props keep the tether format; same tether-* classes on the element (CSS unchanged).
+- attachment/targetAttachment/constraints props keep the tether format.
+- tether-* classes removed: the positioner adds no classes to the element. Tooltips (component and directive) render `ks-element-attached-*` / `ks-target-attached-*` instead (same suffixes). Custom CSS that targets `tether-element-attached-*` / `tether-target-attached-*` must use the new names; the `tether-element` class is gone too.
 - Tooltip: positions only while shown; listeners removed on destroy (v2 leaked: guard always returned); target may be an Element; isActive=false hides an open tooltip.
 - Tooltip directive: text by default; `{ content, html: true }` for HTML; options via value object; .click modifier; per element.
 - Action menu: list still moved to `<body>` (selectors `.ks-menu-list.active` unchanged); beforeRouteUpdate/Leave hooks removed (never worked on non-route components); window.actionEvent global removed (CustomEvent 'close:actionmenu' with detail).

@@ -36,6 +36,23 @@ describe('hover', () => {
         expect(tooltip.emitted('tooltip-showed')).toHaveLength(1);
     });
 
+    test('keeps the attachment classes when showArrow changes while open', async () => {
+        const wrapper = mountWithTarget({ showArrow: true });
+        await wrapper.vm.$nextTick();
+        const tooltip = wrapper.findComponent(KsTooltip);
+
+        wrapper.find('.host').trigger('mouseenter');
+        await wrapper.vm.$nextTick();
+        await flushPromises();
+        expect(tooltip.classes()).toEqual(expect.arrayContaining(['show-arrow', 'ks-element-attached-top', 'ks-target-attached-bottom']));
+
+        wrapper.vm.props.showArrow = false;
+        await wrapper.vm.$nextTick();
+
+        expect(tooltip.classes()).not.toContain('show-arrow');
+        expect(tooltip.classes()).toEqual(expect.arrayContaining(['ks-element-attached-top', 'ks-target-attached-bottom']));
+    });
+
     test('hides after the hide delay', async () => {
         vi.useFakeTimers();
         const wrapper = mountWithTarget({ hideDelay: 100 });
