@@ -1,14 +1,15 @@
 import { describe, expect, test, vi } from 'vitest';
 import dates, { LOCAL, UTC } from '../../src/helpers/dates';
 
-const utc = (year, month, day, hour = 0, minute = 0) => new Date(Date.UTC(year, month, day, hour, minute));
+const utc = (year, month, day, hour = 0, minute = 0) => new Date(Date.UTC(year, month - 1, day, hour, minute));
+const local = (year, month, day, hour = 0, minute = 0) => new Date(year, month - 1, day, hour, minute);
 
 describe('getDaysInMonth', () => {
     test('returns local midnights by default', () => {
         const days = dates.getDaysInMonth(0, 2017);
 
         expect(days.length).toBe(31);
-        expect(days[0].getTime()).toBe(new Date(2017, 0, 1).getTime());
+        expect(days[0].getTime()).toBe(local(2017, 1, 1).getTime());
         expect(days[30].getDate()).toBe(31);
     });
 
@@ -35,18 +36,18 @@ test('cloneDate', () => {
 
 describe('day arithmetic', () => {
     test('subDays crosses months and years in UTC', () => {
-        const d = utc(2017, 0, 1);
+        const d = utc(2017, 1, 1);
 
-        expect(dates.subDays(d, 1).getTime()).toBe(utc(2016, 11, 31).getTime());
-        expect(dates.subDays(d, 2).getTime()).toBe(utc(2016, 11, 30).getTime());
-        expect(dates.subDays(d, 32).getTime()).toBe(utc(2016, 10, 30).getTime());
+        expect(dates.subDays(d, 1).getTime()).toBe(utc(2016, 12, 31).getTime());
+        expect(dates.subDays(d, 2).getTime()).toBe(utc(2016, 12, 30).getTime());
+        expect(dates.subDays(d, 32).getTime()).toBe(utc(2016, 11, 30).getTime());
     });
 
     test('addDays crosses months in UTC', () => {
-        const d = utc(2017, 0, 1);
+        const d = utc(2017, 1, 1);
 
-        expect(dates.addDays(d, 1).getTime()).toBe(utc(2017, 0, 2).getTime());
-        expect(dates.addDays(d, 32).getTime()).toBe(utc(2017, 1, 2).getTime());
+        expect(dates.addDays(d, 1).getTime()).toBe(utc(2017, 1, 2).getTime());
+        expect(dates.addDays(d, 32).getTime()).toBe(utc(2017, 2, 2).getTime());
     });
 
     test('keeps the clock time across DST in a named zone', () => {
@@ -59,53 +60,53 @@ describe('day arithmetic', () => {
     });
 
     test('works on local dates with the local zone', () => {
-        const d = new Date(2017, 0, 1);
+        const d = local(2017, 1, 1);
 
-        expect(dates.addDays(d, 31, LOCAL).getTime()).toBe(new Date(2017, 1, 1).getTime());
-        expect(dates.subDays(d, 1, LOCAL).getTime()).toBe(new Date(2016, 11, 31).getTime());
+        expect(dates.addDays(d, 31, LOCAL).getTime()).toBe(local(2017, 2, 1).getTime());
+        expect(dates.subDays(d, 1, LOCAL).getTime()).toBe(local(2016, 12, 31).getTime());
     });
 });
 
 describe('month and year arithmetic', () => {
     test('subMonths clamps to the end of the month', () => {
-        const d = utc(2017, 0, 31);
+        const d = utc(2017, 1, 31);
 
-        expect(dates.subMonths(d, 1).getTime()).toBe(utc(2016, 11, 31).getTime());
-        expect(dates.subMonths(d, 2).getTime()).toBe(utc(2016, 10, 30).getTime());
-        expect(dates.subMonths(d, 13).getTime()).toBe(utc(2015, 11, 31).getTime());
+        expect(dates.subMonths(d, 1).getTime()).toBe(utc(2016, 12, 31).getTime());
+        expect(dates.subMonths(d, 2).getTime()).toBe(utc(2016, 11, 30).getTime());
+        expect(dates.subMonths(d, 13).getTime()).toBe(utc(2015, 12, 31).getTime());
     });
 
     test('addMonths clamps to the end of the month', () => {
-        const d = utc(2017, 0, 31);
+        const d = utc(2017, 1, 31);
 
-        expect(dates.addMonths(d, 1).getTime()).toBe(utc(2017, 1, 28).getTime());
-        expect(dates.addMonths(d, 2).getTime()).toBe(utc(2017, 2, 31).getTime());
-        expect(dates.addMonths(d, 13).getTime()).toBe(utc(2018, 1, 28).getTime());
-        expect(dates.addMonths(d, 25).getTime()).toBe(utc(2019, 1, 28).getTime());
+        expect(dates.addMonths(d, 1).getTime()).toBe(utc(2017, 2, 28).getTime());
+        expect(dates.addMonths(d, 2).getTime()).toBe(utc(2017, 3, 31).getTime());
+        expect(dates.addMonths(d, 13).getTime()).toBe(utc(2018, 2, 28).getTime());
+        expect(dates.addMonths(d, 25).getTime()).toBe(utc(2019, 2, 28).getTime());
     });
 
     test('keeps the clock time', () => {
-        expect(dates.addMonths(utc(2017, 0, 15, 13, 45), 1).getTime()).toBe(utc(2017, 1, 15, 13, 45).getTime());
+        expect(dates.addMonths(utc(2017, 1, 15, 13, 45), 1).getTime()).toBe(utc(2017, 2, 15, 13, 45).getTime());
     });
 
     test('works on local dates with the local zone', () => {
-        const d = new Date(2017, 0, 31);
+        const d = local(2017, 1, 31);
 
-        expect(dates.addMonths(d, 1, LOCAL).getTime()).toBe(new Date(2017, 1, 28).getTime());
-        expect(dates.subMonths(d, 13, LOCAL).getTime()).toBe(new Date(2015, 11, 31).getTime());
+        expect(dates.addMonths(d, 1, LOCAL).getTime()).toBe(local(2017, 2, 28).getTime());
+        expect(dates.subMonths(d, 13, LOCAL).getTime()).toBe(local(2015, 12, 31).getTime());
     });
 
     test('subYears and addYears clamp Feb 29', () => {
-        const leap_day = utc(2016, 1, 29);
+        const leap_day = utc(2016, 2, 29);
 
-        expect(dates.subYears(leap_day, 1).getTime()).toBe(utc(2015, 1, 28).getTime());
-        expect(dates.addYears(leap_day, 4).getTime()).toBe(utc(2020, 1, 29).getTime());
-        expect(dates.subYears(utc(2017, 0, 31), 2).getUTCFullYear()).toBe(2015);
+        expect(dates.subYears(leap_day, 1).getTime()).toBe(utc(2015, 2, 28).getTime());
+        expect(dates.addYears(leap_day, 4).getTime()).toBe(utc(2020, 2, 29).getTime());
+        expect(dates.subYears(utc(2017, 1, 31), 2).getUTCFullYear()).toBe(2015);
     });
 
     test('dateModify reports an invalid increment', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-        const d = utc(2017, 0, 1);
+        const d = utc(2017, 1, 1);
 
         expect(dates.dateModify(d, 'fortnight', 1).getTime()).toBe(d.getTime());
         expect(error).toHaveBeenCalledOnce();
@@ -114,7 +115,7 @@ describe('month and year arithmetic', () => {
 
 describe('formatDate', () => {
     test('formats every token in UTC', () => {
-        const d = utc(2017, 0, 31);
+        const d = utc(2017, 1, 31);
 
         expect(dates.formatDate(d, 'Y-m-d')).toBe('2017-01-31');
         expect(dates.formatDate(d, 'm/d/Y')).toBe('01/31/2017');
@@ -126,7 +127,7 @@ describe('formatDate', () => {
     });
 
     test('does not format text that a token inserted', () => {
-        expect(dates.formatDate(utc(2017, 0, 30), 'l D')).toBe('Monday Mon');
+        expect(dates.formatDate(utc(2017, 1, 30), 'l D')).toBe('Monday Mon');
     });
 
     test('round trips a date string in any zone', () => {
@@ -136,7 +137,7 @@ describe('formatDate', () => {
     });
 
     test('formats in the given time zone', () => {
-        const d = utc(2017, 0, 31, 23);
+        const d = utc(2017, 1, 31, 23);
 
         expect(dates.formatDate(d, 'Y-m-d')).toBe('2017-01-31');
         expect(dates.formatDate(d, 'Y-m-d', 'Y-m-d', dates.defaultLocale, 'Asia/Tokyo')).toBe('2017-02-01');
@@ -144,7 +145,7 @@ describe('formatDate', () => {
     });
 
     test('formats local dates with the local zone', () => {
-        expect(dates.formatDate(new Date(2017, 0, 31), 'Y-m-d', 'Y-m-d', dates.defaultLocale, LOCAL)).toBe('2017-01-31');
+        expect(dates.formatDate(local(2017, 1, 31), 'Y-m-d', 'Y-m-d', dates.defaultLocale, LOCAL)).toBe('2017-01-31');
     });
 
     test('returns an empty string for an invalid date', () => {
@@ -155,12 +156,12 @@ describe('formatDate', () => {
 
 describe('parseDate', () => {
     test('returns local midnight by default', () => {
-        expect(dates.parseDate('2017-01-31', 'Y-m-d').getTime()).toBe(new Date(2017, 0, 31).getTime());
-        expect(dates.parseDate('01/31/2017', 'm/d/Y').getTime()).toBe(new Date(2017, 0, 31).getTime());
+        expect(dates.parseDate('2017-01-31', 'Y-m-d').getTime()).toBe(local(2017, 1, 31).getTime());
+        expect(dates.parseDate('01/31/2017', 'm/d/Y').getTime()).toBe(local(2017, 1, 31).getTime());
     });
 
     test('ignores a time after the date', () => {
-        expect(dates.parseDate('2017-01-31 13:45:00', 'Y-m-d H:i:s').getTime()).toBe(new Date(2017, 0, 31).getTime());
+        expect(dates.parseDate('2017-01-31 13:45:00', 'Y-m-d H:i:s').getTime()).toBe(local(2017, 1, 31).getTime());
     });
 
     test('returns midnight in the given time zone', () => {
@@ -176,7 +177,7 @@ describe('parseDate', () => {
     });
 
     test('clones a date', () => {
-        const d = new Date(2017, 0, 31);
+        const d = local(2017, 1, 31);
 
         expect(dates.parseDate(d).getTime()).toBe(d.getTime());
         expect(dates.parseDate(d)).not.toBe(d);
@@ -249,7 +250,7 @@ describe('diffInDays', () => {
     });
 
     test('ignores the time of day', () => {
-        expect(dates.diffInDays(utc(2019, 0, 1, 23), utc(2019, 0, 2, 1))).toBe(1);
-        expect(dates.diffInDays(utc(2019, 0, 1, 1), utc(2019, 0, 1, 23))).toBe(0);
+        expect(dates.diffInDays(utc(2019, 1, 1, 23), utc(2019, 1, 2, 1))).toBe(1);
+        expect(dates.diffInDays(utc(2019, 1, 1, 1), utc(2019, 1, 1, 23))).toBe(0);
     });
 });
