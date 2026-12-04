@@ -229,6 +229,8 @@ describe('parseTime', () => {
     test('returns the default for invalid times', () => {
         expect(dates.parseTime('nope')).toBe(false);
         expect(dates.parseTime('25:00', null)).toBe(null);
+        expect(dates.parseTime('24:30')).toBe(false);
+        expect(dates.parseTime('2401')).toBe(false);
         expect(dates.parseTime('10:75')).toBe(false);
         expect(dates.parseTime(null, '')).toBe('');
         expect(dates.parseTime(undefined)).toBe(false);

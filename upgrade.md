@@ -35,7 +35,7 @@
   - subYears now uses the tz (default UTC; v2 used local setFullYear).
   - diffInDays counts calendar days (was ceil of elapsed ms → DST off by one; time-of-day partial days counted).
   - parseDate: returns Invalid Date for empty/non-string (was throw); clones Date input.
-  - parseTime: accepts "1430", "930", "2pm"; 24:00 is 12:00 am (#43); 24-hour value with meridiem ("13:30 pm") keeps 24h value (v2 gave full_hour 25); invalid minute/hour → default; no console.error; non-string → default (was throw).
+  - parseTime: accepts "1430", "930", "2pm"; 24:00 is 12:00 am (#43), 24:01 and later → default; 24-hour value with meridiem ("13:30 pm") keeps 24h value (v2 gave full_hour 25); invalid minute/hour → default; no console.error; non-string → default (was throw).
   - formatTime tokens H h i a A one pass.
 
 ## strings (lib/strings)

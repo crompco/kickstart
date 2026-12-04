@@ -371,7 +371,7 @@ export function parseTime(time, default_value = false) {
     const minute = parseInt(time_parts[2] || '0');
     let meridiem = (time_parts[3] || '').toLowerCase();
 
-    if ( minute > 59 || hour > 24 ) {
+    if ( minute > 59 || hour > 24 || (hour === 24 && minute > 0) ) {
         return default_value;
     }
 
