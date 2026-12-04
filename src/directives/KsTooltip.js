@@ -35,7 +35,9 @@ function options(binding) {
 function render(state) {
     const { tooltip, options: config } = state;
 
-    tooltip.className = config.showArrow ? 'ks-tooltip show-arrow' : 'ks-tooltip';
+    // The positioner adds the attachment classes, so keep them
+    tooltip.classList.add('ks-tooltip');
+    tooltip.classList.toggle('show-arrow', !!config.showArrow);
     tooltip.innerHTML = config.showArrow ? '<div class="ks-tooltip-arrow"></div>' : '';
 
     const content = document.createElement('div');

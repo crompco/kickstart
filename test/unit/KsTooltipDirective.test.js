@@ -1,7 +1,7 @@
 import { createLocalVue, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import KsTooltipDirective from '../../src/directives/KsTooltip';
-import { setViewport } from '../helpers/layout';
+import { flushPromises, setViewport } from '../helpers/layout';
 
 const localVue = createLocalVue();
 localVue.directive('ks-tooltip', KsTooltipDirective);
@@ -81,6 +81,24 @@ test('updates the content and isActive', async () => {
     wrapper.setData({ active: false });
     await wrapper.vm.$nextTick();
     expect(document.body.querySelector(':scope > .ks-tooltip').style.display).toBe('none');
+});
+
+test('keeps the attachment classes when the component renders again', async () => {
+    const wrapper = mount({
+        template: `<div><button v-ks-tooltip="'Save'">Save {{ count }}</button></div>`,
+        data: () => ({ count: 0 }),
+    }, { localVue, attachTo: document.body });
+
+    wrapper.find('button').trigger('mouseenter');
+    await flushPromises();
+    const tooltip = document.body.querySelector(':scope > .ks-tooltip');
+    expect(tooltip.classList.contains('tether-element-attached-top')).toBe(true);
+
+    wrapper.setData({ count: 1 });
+    await wrapper.vm.$nextTick();
+
+    expect(tooltip.classList.contains('tether-element-attached-top')).toBe(true);
+    expect(tooltip.classList.contains('show-arrow')).toBe(true);
 });
 
 test('unbind removes the tooltip element', () => {
