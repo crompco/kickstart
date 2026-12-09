@@ -8,7 +8,7 @@ import { banner, isExternal, root, vueOptions } from './build/shared.mjs';
 const components = readdirSync(resolve(root, 'src/components'))
     .filter(file => /^Ks.+\.vue$/.test(file));
 
-const helpers = ['api', 'strings', 'objects', 'dates', 'events'];
+const helpers = ['api', 'strings', 'objects', 'dates', 'events', 'position'];
 
 /**
  * Per-module ES builds consumed as kickstart-ui/lib/<Name>

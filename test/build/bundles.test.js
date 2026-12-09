@@ -20,4 +20,7 @@ test.skipIf(!built)('esm + lib', async () => {
     expect(dates.formatDate(new Date(Date.UTC(2017, 0, 5)), 'm/d/Y')).toBe('01/05/2017');
     const api = await import(`${root}/lib/api.js`);
     expect(typeof api.default.getInstance).toBe('function');
+    const position = await import(`${root}/lib/position.js`);
+    expect(typeof position.attach).toBe('function');
+    expect(typeof position.attachmentClasses).toBe('function');
 });

@@ -74,6 +74,7 @@
 
 ## Positioning (tether → floating-ui)
 - attachment/targetAttachment/constraints props keep the tether format.
+- New lib/position: attach(target, element, { attachment, targetAttachment, constraints, strategy, matchWidth, maxHeight, onUpdate }) → { update, destroy }; attachmentClasses(data); parseAttachment; parseConstraints. Replaces direct Tether use in apps (no offset option: use a CSS margin).
 - tether-* classes removed: the positioner adds no classes to the element. Tooltips (component and directive) render `ks-element-attached-*` / `ks-target-attached-*` instead (same suffixes). Custom CSS that targets `tether-element-attached-*` / `tether-target-attached-*` must use the new names; the `tether-element` class is gone too.
 - Tooltip: positions only while shown; listeners removed on destroy (v2 leaked: guard always returned); target may be an Element; isActive=false hides an open tooltip.
 - Tooltip directive: text by default; `{ content, html: true }` for HTML; options via value object; .click modifier; per element.
