@@ -68,18 +68,18 @@
                                  :active-class="droppable_active_class"
                                  :inactive-class="droppable_inactive_class"
                                  @drop.stop="forwardDropEvent(day, $event)"
-                                 :key="`droppable-${formatDate(day)}`"
+                                 :key="`droppable-${formatDay(day)}`"
                         >
 
                             <div>
                                 <div v-if="interactiveDays" class="row row-collapse">
-                                    <a href="#" class="ks-day-num" :class="'ks-date-' + formatDate(day)" @click.prevent.stop="dayClicked(day)">
+                                    <a href="#" class="ks-day-num" :class="'ks-date-' + formatDay(day)" @click.prevent.stop="dayClicked(day)">
                                         {{day | day}}
                                     </a>
                                 </div>
-                                <span v-else class="ks-day-num" :class="'ks-date-' + formatDate(day)">{{day | day}}</span>
+                                <span v-else class="ks-day-num" :class="'ks-date-' + formatDay(day)">{{day | day}}</span>
 
-                                <slot :name="formatDate(day)"></slot>
+                                <slot :name="formatDay(day)"></slot>
 
                             </div>
 
@@ -93,16 +93,16 @@
                             :active-class="droppable_active_class"
                             :inactive-class="droppable_inactive_class"
                             @drop.stop="forwardDropEvent(day, $event)"
-                            :key="`droppable-${formatDate(day)}`"
+                            :key="`droppable-${formatDay(day)}`"
                         >
 
                             <div v-if="showTrailingDays">
                                 <div v-if="interactiveDays" class="row row-collapse">
-                                    <a href="#" class="ks-day-num" :class="'ks-date-' + formatDate(day)" @click.prevent.stop="dayClicked(day)">
+                                    <a href="#" class="ks-day-num" :class="'ks-date-' + formatDay(day)" @click.prevent.stop="dayClicked(day)">
                                         {{day | day}}
                                     </a>
                                 </div>
-                                <span v-else class="ks-day-num" :class="'ks-date-' + formatDate(day)">{{day | day}}</span>
+                                <span v-else class="ks-day-num" :class="'ks-date-' + formatDay(day)">{{day | day}}</span>
                             </div>
 
                         </component>
@@ -142,8 +142,6 @@
     import {
         defaultLocale,
         getDaysInMonth,
-        addDays,
-        subDays,
         subMonths,
         addMonths,
         formatDate,
@@ -328,23 +326,23 @@
             },
             weeks() {
                 let weeks = [], week = [];
+                let first = this.days[0];
+                let last = this.days[this.days.length - 1];
 
-                // Pre fill the previous days in the week
-                if ( this.weekStart != this.days[0].getUTCDay() ) {
-                    let day = this.days[0];
-
-                    do {
-                        day = subDays(day, 1);
-                        week.unshift(day);
-                    } while ( day.getUTCDay() != this.weekStart );
+                // The days are local midnights, so lay them out by local weekday. Leading and trailing days are
+                // counted rather than stepped until a weekday matches, so a date missing from the local calendar
+                // cannot stall the loop.
+                let leading = (first.getDay() - parseInt(this.weekStart) + 7) % 7;
+                for ( let i = leading; i > 0; i-- ) {
+                    week.push(new Date(first.getFullYear(), first.getMonth(), first.getDate() - i));
                 }
 
                 // Push the first day
-                week.push(this.days[0]);
+                week.push(first);
 
                 // Run through the other days
                 for ( var i = 1; i < this.days.length; i++ ) {
-                    if ( this.weekStart == this.days[i].getUTCDay() ) {
+                    if ( this.weekStart == this.days[i].getDay() ) {
                         weeks.push(week);
                         week = [];
                     }
@@ -353,14 +351,10 @@
                 }
 
                 // Attach the remaining days
-                if ( week.length ) {
-                    let day = this.days[this.days.length - 1];
-                    while ( week.length < 7 ) {
-                        day = addDays(day, 1);
-                        week.push(day);
-                    }
-                    weeks.push(week);
+                for ( let i = 1; week.length < 7; i++ ) {
+                    week.push(new Date(last.getFullYear(), last.getMonth(), last.getDate() + i));
                 }
+                weeks.push(week);
 
                 return weeks;
             },
@@ -374,7 +368,25 @@
                 }
             },
             today() {
-                return this.formatDate(new Date());
+                return this.formatDay(new Date());
+            },
+            /**
+             * The calendar day the month and year controls step from, when the date is a string or a Date at the start
+             * of its local day (midnight, or 01:00 where DST starts at midnight). Null for any other Date, which the
+             * controls step with the date helpers as given.
+             *
+             * @return {{year: number, month: number, day: number}|null}
+             */
+            local_day() {
+                let date = this.date_obj;
+                let is_local_day = typeof this.date === 'string'
+                    || date.getTime() === new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+                if ( !this.date || !is_local_day ) {
+                    return null;
+                }
+
+                return {year: date.getFullYear(), month: date.getMonth(), day: date.getDate()};
             },
             selectorStyle() {
                 let style = '';
@@ -443,9 +455,13 @@
              * Sets the year of the calendar
              */
             changeYear(year) {
-                let new_date = cloneDate(this.date_obj);
-                new_date.setFullYear(year);
-                this.$emit('input', this.formatDate(new_date));
+                if ( this.local_day ) {
+                    this.$emit('input', this.formatUtcDay(year, this.local_day.month, this.local_day.day));
+                } else {
+                    let new_date = cloneDate(this.date_obj);
+                    new_date.setFullYear(year);
+                    this.$emit('input', this.formatDate(new_date));
+                }
                 this.closeYear();
                 this.$el.focus();
             },
@@ -454,9 +470,13 @@
              * Sets the month of the calendar
              */
             changeMonth(month) {
-                let new_date = cloneDate(this.date_obj);
-                new_date.setUTCMonth(parseInt(month));
-                this.$emit('input', this.formatDate(new_date));
+                if ( this.local_day ) {
+                    this.$emit('input', this.formatUtcDay(this.local_day.year, parseInt(month), this.local_day.day));
+                } else {
+                    let new_date = cloneDate(this.date_obj);
+                    new_date.setUTCMonth(parseInt(month));
+                    this.$emit('input', this.formatDate(new_date));
+                }
                 this.closeMonth();
                 this.$el.focus();
             },
@@ -481,10 +501,49 @@
             },
 
             /**
+             * Formats one of the calendar's own days, which are local midnights, as that local calendar day
+             *
+             * @param day
+             * @return {string}
+             */
+            formatDay(day) {
+                return this.formatUtcDay(day.getFullYear(), day.getMonth(), day.getDate());
+            },
+
+            /**
+             * Formats a calendar day given by its parts, rolling over out of range months and days
+             *
+             * @param year
+             * @param month zero based
+             * @param day
+             * @return {string}
+             */
+            formatUtcDay(year, month, day) {
+                return this.formatDate(new Date(Date.UTC(year, month, day)));
+            },
+
+            /**
+             * Formats the date the given number of months away, keeping the day within the new month
+             *
+             * @param months
+             * @return {string}
+             */
+            stepMonths(months) {
+                if ( !this.local_day ) {
+                    return this.formatDate(months > 0 ? addMonths(this.date_obj, months) : subMonths(this.date_obj, -months));
+                }
+
+                let {year, month, day} = this.local_day;
+                let last_day = new Date(Date.UTC(year, month + months + 1, 0)).getUTCDate();
+
+                return this.formatUtcDay(year, month + months, Math.min(day, last_day));
+            },
+
+            /**
              * Returns classes for the day
              */
             dayClass(date) {
-                let day = this.formatDate(date);
+                let day = this.formatDay(date);
 
                 return {
                     'ks-selected': day === this.selection,
@@ -520,7 +579,7 @@
              */
             selectDay(date) {
                 if ( this.isDayInScope(date) ) {
-                    this.$emit('select', this.formatDate(date));
+                    this.$emit('select', this.formatDay(date));
                 }
             },
 
@@ -529,7 +588,7 @@
              */
             dayClicked(date) {
                 if ( this.isDayInScope(date) ) {
-                    this.$emit('select-day', this.formatDate(date));
+                    this.$emit('select-day', this.formatDay(date));
                 }
             },
 
@@ -537,7 +596,7 @@
              * Moves the month back
              */
             previous() {
-                this.$emit('input', this.formatDate(subMonths(this.date_obj)));
+                this.$emit('input', this.stepMonths(-1));
                 this.$emit('previous');
             },
 
@@ -545,7 +604,7 @@
              * Moves the month forward
              */
             next() {
-                this.$emit('input', this.formatDate(addMonths(this.date_obj)));
+                this.$emit('input', this.stepMonths(1));
                 this.$emit('next');
             },
 

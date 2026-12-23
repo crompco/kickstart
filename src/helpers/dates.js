@@ -101,7 +101,9 @@ export function addMonths(date, months = 1) {
  */
 export function formatDate(date, format = 'Y-m-d', parse_format = format, locale = defaultLocale) {
 	if ( !(date instanceof Date) ) {
-		date = parseDate(date, parse_format);
+		// Read a string as a UTC date so the UTC parts below give back the same day in every timezone
+		let parts = parseDateParts(date, parse_format);
+		date = new Date(Date.UTC(parts.year, parts.month, parts.day));
 	}
 	let year = date.getUTCFullYear();
 	let month = date.getUTCMonth() + 1;
@@ -150,6 +152,20 @@ export function formatTime(time, to_format = 'h:i a') {
  * @return {Date|*}
  */
 export function parseDate(date, format = 'Y-m-d') {
+	let parts = parseDateParts(date, format);
+
+	// Build the new date
+	return new Date(parts.year, parts.month, parts.day);
+}
+
+/**
+ * Reads the year, zero based month and day out of a date string
+ *
+ * @param date
+ * @param format
+ * @return {{year: number, month: number, day: number}}
+ */
+function parseDateParts(date, format = 'Y-m-d') {
 	// Pad the format so we can easily replace the string
 	format = format.replace('Y', 'YYYY')
 		.replace('m', 'mm')
@@ -166,8 +182,7 @@ export function parseDate(date, format = 'Y-m-d') {
 		month = parseInt(date.slice(m_index, m_index+2)) -1,
 		day = parseInt(date.slice(d_index, d_index+2));
 
-	// Build the new date
-	return new Date(year, month, day);
+	return {year, month, day};
 }
 
 export function dateModify(d, increment, val) {
